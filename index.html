@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turbo Download Accelerator - المسرع الفائق</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #050505;
+            color: #e2e8f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* الكارت الرئيسي باللون الأسود مع حواف رصاصية لامعة */
+        .card {
+            background-color: #0a0a0a;
+            border: 2px solid #64748b;
+            border-radius: 16px;
+            padding: 32px;
+            width: 100%;
+            max-width: 650px;
+            box-shadow: 0 0 15px rgba(148, 163, 184, 0.2), inset 0 0 15px rgba(255, 255, 255, 0.03);
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 0 25px rgba(203, 213, 225, 0.4), inset 0 0 10px rgba(255, 255, 255, 0.05);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            color: #f1f5f9;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+
+        .header p {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background-color: #121212;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            border-color: #94a3b8;
+            box-shadow: 0 0 10px rgba(148, 163, 184, 0.3);
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+        }
+
+        select {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background-color: #121212;
+            color: #fff;
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* زر التحميل بلون رصاصي متدرج وفاخر */
+        button {
+            flex: 1;
+            padding: 14px;
+            border: 1px solid #94a3b8;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #334155, #0f172a);
+            color: #fff;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        button:hover {
+            background: linear-gradient(135deg, #475569, #1e293b);
+            border-color: #f1f5f9;
+            box-shadow: 0 0 15px rgba(203, 213, 225, 0.4);
+        }
+
+        button:disabled {
+            background: #1e293b;
+            border-color: #334155;
+            color: #64748b;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .status-box {
+            background-color: #121212;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 20px;
+            display: none;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 12px;
+            background-color: #1e293b;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 16px;
+            border: 1px solid #334155;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #64748b, #f1f5f9);
+            box-shadow: 0 0 10px rgba(241, 245, 249, 0.5);
+            transition: width 0.2s ease;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            font-size: 14px;
+            color: #cbd5e1;
+        }
+
+        .stat-item {
+            background-color: #0a0a0a;
+            border: 1px solid #334155;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            color: #e2e8f0;
+            font-size: 16px;
+            margin-top: 4px;
+        }
+
+        .log {
+            margin-top: 16px;
+            font-size: 12px;
+            color: #94a3b8;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="header">
+        <h1>🚀 Turbo Accelerator</h1>
+        <p>مسرع التحميل الأقصى عبر تقنية Multi-Threaded Chunking</p>
+    </div>
+
+    <div class="input-group">
+        <input type="text" id="fileUrl" placeholder="أدخل رابط التحميل المباشر هنا (Direct Link)...">
+        <div class="controls">
+            <select id="threads">
+                <option value="4">4 مسارات (قياسي)</option>
+                <option value="8" selected>8 مسارات (سريع جداً)</option>
+                <option value="16">16 مسار (أقصى سرعة للراوتر)</option>
+            </select>
+            <button id="downloadBtn" onclick="startTurboDownload()">بدء التحميل الصاروخي</button>
+        </div>
+    </div>
+
+    <div class="status-box" id="statusBox">
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressFill"></div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-item">
+                السرعة الحالية
+                <div class="stat-value" id="speed">0 MB/s</div>
+            </div>
+            <div class="stat-item">
+                نسبة الإنجاز
+                <div class="stat-value" id="percent">0%</div>
+            </div>
+            <div class="stat-item">
+                المحمل / الاجمالي
+                <div class="stat-value" id="downloaded">0 / 0 MB</div>
+            </div>
+            <div class="stat-item">
+                الوقت المتبقي
+                <div class="stat-value" id="eta">--:--</div>
+            </div>
+        </div>
+
+        <div class="log" id="statusLog">جاري الاتصال بالسيرفر وتجزئة الملف...</div>
+    </div>
+</div>
+
+<script>
+    async function startTurboDownload() {
+        const url = document.getElementById('fileUrl').value.trim();
+        const threadCount = parseInt(document.getElementById('threads').value);
+        const btn = document.getElementById('downloadBtn');
+        const statusBox = document.getElementById('statusBox');
+        
+        if (!url) {
+            alert('يرجى إدخال رابط مباشر صحيح!');
+            return;
+        }
+
+        btn.disabled = true;
+        statusBox.style.display = 'block';
+        updateLog('جاري فحص رابط الملف وتحديد الحجم...');
+
+        try {
+            const headResponse = await fetch(url, { method: 'HEAD' });
+            const contentLength = headResponse.headers.get('content-length');
+
+            if (!contentLength) {
+                alert('السيرفر لا يدعم معالجة حجم الملف المباشر، سيتم التحميل بالطريقة العادية.');
+                window.location.href = url;
+                btn.disabled = false;
+                return;
+            }
+
+            const totalBytes = parseInt(contentLength, 10);
+            updateLog(`تم إيجاد الملف بحجم ${(totalBytes / (1024 * 1024)).toFixed(2)} MB. جاري تقسيم الملف إلى ${threadCount} أجزاء...`);
+
+            const chunkSize = Math.floor(totalBytes / threadCount);
+            let loadedBytes = new Array(threadCount).fill(0);
+            let lastLoaded = 0;
+
+            const speedInterval = setInterval(() => {
+                const currentTotal = loadedBytes.reduce((a, b) => a + b, 0);
+                const speedBytesPerSec = currentTotal - lastLoaded;
+                lastLoaded = currentTotal;
+
+                const speedMB = (speedBytesPerSec / (1024 * 1024)).toFixed(2);
+                document.getElementById('speed').innerText = `${speedMB} MB/s`;
+
+                const percent = ((currentTotal / totalBytes) * 100).toFixed(1);
+                document.getElementById('percent').innerText = `${percent}%`;
+                document.getElementById('progressFill').style.width = `${percent}%`;
+
+                document.getElementById('downloaded').innerText = `${(currentTotal / (1024 * 1024)).toFixed(1)} / ${(totalBytes / (1024 * 1024)).toFixed(1)} MB`;
+
+                const remainingBytes = totalBytes - currentTotal;
+                const etaSeconds = speedBytesPerSec > 0 ? Math.round(remainingBytes / speedBytesPerSec) : 0;
+                document.getElementById('eta').innerText = `${etaSeconds} ثانية`;
+            }, 1000);
+
+            const downloadPromises = Array.from({ length: threadCount }).map(async (_, index) => {
+                const start = index * chunkSize;
+                const end = (index === threadCount - 1) ? totalBytes - 1 : (start + chunkSize - 1);
+
+                const response = await fetch(url, {
+                    headers: { 'Range': `bytes=${start}-${end}` }
+                });
+
+                const reader = response.body.getReader();
+                const chunksArray = [];
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    chunksArray.push(value);
+                    loadedBytes[index] += value.length;
+                }
+
+                const blob = new Blob(chunksArray);
+                return { index, blob };
+            });
+
+            const results = await Promise.all(downloadPromises);
+            clearInterval(speedInterval);
+
+            updateLog('جاري تجميع الأجزاء وتجهيز الملف للتحميل النهائي...');
+            
+            results.sort((a, b) => a.index - b.index);
+            const finalBlob = new Blob(results.map(r => r.blob));
+
+            const filename = url.split('/').pop().split('?')[0] || 'turbo_download';
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(finalBlob);
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+
+            updateLog('✅ اكتمل التحميل بنجاح بأقصى سرعة!');
+            document.getElementById('percent').innerText = '100%';
+            document.getElementById('progressFill').style.width = '100%';
+
+        } catch (err) {
+            console.error(err);
+            updateLog('❌ حدث خطأ أثناء التحميل (قد يكون بسبب قيود CORS من سيرفر الملفات).');
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    function updateLog(msg) {
+        document.getElementById('statusLog').innerText = msg;
+    }
+</script>
+
+</body>
+</html>
+
